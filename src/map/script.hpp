@@ -2256,6 +2256,8 @@ enum e_iteminfo : uint8 {
 	ITEMINFO_AEGISNAME,	// 18
 	ITEMINFO_ARMORLEVEL,
 	ITEMINFO_SUBTYPE,
+	ITEMINFO_TRADE,
+	ITEMINFO_CLASSES,
 };
 
 /* geteleminfo script command */

@@ -14958,6 +14958,24 @@ BUILDIN_FUNC(getiteminfo)
 		case ITEMINFO_ID: script_pushint(st, i_data->nameid); break;
 		case ITEMINFO_AEGISNAME: script_pushstrcopy(st, i_data->name.c_str()); break;
 		case ITEMINFO_SUBTYPE: script_pushint(st, i_data->subtype); break;
+		case ITEMINFO_TRADE: {
+			const auto& restriction = i_data->flag.trade_restriction;
+			int32 mask = 0;
+
+			if( restriction.drop ) mask |= ITEMTRADE_NODROP;
+			if( restriction.trade ) mask |= ITEMTRADE_NOTRADE;
+			if( restriction.trade_partner ) mask |= ITEMTRADE_TRADEPARTNER;
+			if( restriction.sell ) mask |= ITEMTRADE_NOSELL;
+			if( restriction.cart ) mask |= ITEMTRADE_NOCART;
+			if( restriction.storage ) mask |= ITEMTRADE_NOSTORAGE;
+			if( restriction.guild_storage ) mask |= ITEMTRADE_NOGUILDSTORAGE;
+			if( restriction.mail ) mask |= ITEMTRADE_NOMAIL;
+			if( restriction.auction ) mask |= ITEMTRADE_NOAUCTION;
+
+			script_pushint( st, mask );
+			break;
+		}
+		case ITEMINFO_CLASSES: script_pushint(st, i_data->class_upper); break;
 		default:
 			script_pushint(st, -1);
 			break;
@@ -15045,11 +15063,119 @@ BUILDIN_FUNC(setiteminfo)
 			break;
 		}
 		case ITEMINFO_SUBTYPE: i_data->subtype = static_cast<uint8>(value); break;
+		case ITEMINFO_TRADE: {
+			if( value < 0 || value > ITEMTRADE_ALL ){
+				ShowError( "buildin_setiteminfo: Invalid trade restriction mask %d for item %u.\n", value, i_data->nameid );
+				script_pushint( st, -1 );
+				return SCRIPT_CMD_FAILURE;
+			}
+
+			auto& restriction = i_data->flag.trade_restriction;
+
+			restriction.drop = ( value & ITEMTRADE_NODROP ) != 0;
+			restriction.trade = ( value & ITEMTRADE_NOTRADE ) != 0;
+			restriction.trade_partner = ( value & ITEMTRADE_TRADEPARTNER ) != 0;
+			restriction.sell = ( value & ITEMTRADE_NOSELL ) != 0;
+			restriction.cart = ( value & ITEMTRADE_NOCART ) != 0;
+			restriction.storage = ( value & ITEMTRADE_NOSTORAGE ) != 0;
+			restriction.guild_storage = ( value & ITEMTRADE_NOGUILDSTORAGE ) != 0;
+			restriction.mail = ( value & ITEMTRADE_NOMAIL ) != 0;
+			restriction.auction = ( value & ITEMTRADE_NOAUCTION ) != 0;
+			break;
+		}
+		case ITEMINFO_CLASSES:
+			if( value < 0 || value > ITEMJ_MAX ){
+				ShowError( "buildin_setiteminfo: Invalid class mask %d for item %u.\n", value, i_data->nameid );
+				script_pushint( st, -1 );
+				return SCRIPT_CMD_FAILURE;
+			}
+
+			i_data->class_upper = static_cast<uint16>(value);
+			break;
 		default:
 			script_pushint(st, -1);
 			break;
 	}
 	script_pushint(st, value);
+	return SCRIPT_CMD_SUCCESS;
+}
+
+/**
+ * Finds the item and checks the job of getitemjob/setitemjob.
+ * Only the jobs of the item_db's Jobs node are accepted: transcendent, baby, third and fourth jobs
+ * share the bit of their first or second job and are told apart by ITEMINFO_CLASSES.
+ */
+static std::shared_ptr<item_data> script_getitemjob_args( struct script_state* st, int64& job ){
+	std::shared_ptr<item_data> i_data;
+
+	if( script_isstring( st, 2 ) )
+		i_data = item_db.search_aegisname( script_getstr( st, 2 ) );
+	else
+		i_data = item_db.find( script_getnum( st, 2 ) );
+
+	job = script_getnum64( st, 3 );
+
+	if( i_data == nullptr ){
+		ShowError( "buildin_%s: Item not found.\n", script_getfuncname( st ) );
+		return nullptr;
+	}
+
+	if( ( job & ~static_cast<int64>( MAPID_SECONDMASK ) ) != 0 || pc_mapid2jobid( job, SEX_MALE ) == -1 ){
+		ShowError( "buildin_%s: %" PRId64 " is not a first or second job (EAJ_*).\n", script_getfuncname( st ), job );
+		return nullptr;
+	}
+
+	return i_data;
+}
+
+/**
+ * Returns 1 if the job is in the item's Jobs, 0 if it is not and -1 on failure.
+ * getitemjob(<item id>,<EAJ_* job>)
+ * getitemjob(<aegis item name>,<EAJ_* job>)
+ */
+BUILDIN_FUNC(getitemjob)
+{
+	int64 job;
+	std::shared_ptr<item_data> i_data = script_getitemjob_args( st, job );
+
+	if( i_data == nullptr ){
+		script_pushint( st, -1 );
+		return SCRIPT_CMD_FAILURE;
+	}
+
+	uint64 mask[3] = { 0 };
+
+	itemdb_jobid2mapid( mask, static_cast<e_mapid>( job ), true );
+
+	bool active = false;
+
+	for( size_t i = 0; i < ARRAYLENGTH( mask ); i++ ){
+		if( ( i_data->class_base[i] & mask[i] ) != 0 )
+			active = true;
+	}
+
+	script_pushint( st, active );
+	return SCRIPT_CMD_SUCCESS;
+}
+
+/**
+ * Adds a job to the item's Jobs or removes it, until the item_db is reloaded.
+ * Returns 1 on success and 0 on failure.
+ * setitemjob(<item id>,<EAJ_* job>,<0|1>)
+ * setitemjob(<aegis item name>,<EAJ_* job>,<0|1>)
+ */
+BUILDIN_FUNC(setitemjob)
+{
+	int64 job;
+	std::shared_ptr<item_data> i_data = script_getitemjob_args( st, job );
+
+	if( i_data == nullptr ){
+		script_pushint( st, 0 );
+		return SCRIPT_CMD_FAILURE;
+	}
+
+	itemdb_jobid2mapid( i_data->class_base, static_cast<e_mapid>( job ), script_getnum( st, 4 ) != 0 );
+	script_pushint( st, 1 );
 	return SCRIPT_CMD_SUCCESS;
 }
 
@@ -28861,6 +28987,8 @@ struct script_function buildin_func[] = {
 	BUILDIN_DEF(strcmp,"ss"),
 	BUILDIN_DEF(getiteminfo,"vi"), //[Lupus] returns Items Buy / sell Price, etc info
 	BUILDIN_DEF(setiteminfo,"vii"), //[Lupus] set Items Buy / sell Price, etc info
+	BUILDIN_DEF(getitemjob,"vi"),
+	BUILDIN_DEF(setitemjob,"vii"),
 	BUILDIN_DEF(getequipcardid,"ii"), //[Lupus] returns CARD ID or other info from CARD slot N of equipped item
 	// [zBuffer] List of mathematics commands --->
 	BUILDIN_DEF(sqrt,"i"),

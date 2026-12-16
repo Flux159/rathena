@@ -10900,6 +10900,19 @@
 	export_constant(ITEMINFO_AEGISNAME);
 	export_constant(ITEMINFO_ARMORLEVEL);
 	export_constant(ITEMINFO_SUBTYPE);
+	export_constant(ITEMINFO_TRADE);
+	export_constant(ITEMINFO_CLASSES);
+
+	/* ITEMINFO_TRADE bits */
+	export_constant(ITEMTRADE_NODROP);
+	export_constant(ITEMTRADE_NOTRADE);
+	export_constant(ITEMTRADE_TRADEPARTNER);
+	export_constant(ITEMTRADE_NOSELL);
+	export_constant(ITEMTRADE_NOCART);
+	export_constant(ITEMTRADE_NOSTORAGE);
+	export_constant(ITEMTRADE_NOGUILDSTORAGE);
+	export_constant(ITEMTRADE_NOMAIL);
+	export_constant(ITEMTRADE_NOAUCTION);
 
 	/* geteleminfo script command */
 	export_constant(ELEMINFO_ID);

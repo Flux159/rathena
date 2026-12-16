@@ -1,0 +1,52 @@
+-	script	item_restrictions#ci	-1,{
+OnInit:
+	// Long Horn: Swordman, Knight and Crusader; Knife: most jobs, no Trade node
+	.@id = 1428;
+	.@trade = ITEMTRADE_NODROP|ITEMTRADE_NOTRADE|ITEMTRADE_NOSELL|ITEMTRADE_NOCART|ITEMTRADE_NOGUILDSTORAGE|ITEMTRADE_NOMAIL|ITEMTRADE_NOAUCTION;
+	.@classes = checkre(0) ? (ITEMJ_UPPER|ITEMJ_ALL_THIRD|ITEMJ_FOURTH) : ITEMJ_UPPER;
+
+	// Read what the item_db loaded
+	AssertEquals(.@trade, getiteminfo(.@id, ITEMINFO_TRADE), "Trade mask of Long Horn");
+	AssertEquals(0, getiteminfo(1201, ITEMINFO_TRADE), "Trade mask of Knife");
+	AssertEquals(.@classes, getiteminfo(.@id, ITEMINFO_CLASSES), "Classes of Long Horn");
+	AssertEquals(1, getitemjob(.@id, EAJ_SWORDMAN), "Long Horn for Swordman");
+	AssertEquals(1, getitemjob("Long_Horn_M", EAJ_CRUSADER), "Long Horn by name for Crusader");
+	AssertEquals(0, getitemjob(.@id, EAJ_MAGE), "Long Horn for Mage");
+	AssertEquals(0, getitemjob(.@id, EAJ_PRIEST), "Long Horn for Priest");
+	AssertEquals(0, getitemjob(1201, EAJ_MONK), "Knife for Monk");
+
+	// Every trade bit on its own
+	for (.@i = 0; .@i < 9; .@i++) {
+		setiteminfo .@id, ITEMINFO_TRADE, 1 << .@i;
+		AssertEquals(1 << .@i, getiteminfo(.@id, ITEMINFO_TRADE), "Trade bit " + .@i);
+	}
+	setiteminfo .@id, ITEMINFO_TRADE, .@trade;
+	AssertEquals(.@trade, getiteminfo(.@id, ITEMINFO_TRADE), "Restored trade mask");
+
+	setiteminfo .@id, ITEMINFO_CLASSES, ITEMJ_NORMAL;
+	AssertEquals(ITEMJ_NORMAL, getiteminfo(.@id, ITEMINFO_CLASSES), "Changed classes");
+	setiteminfo .@id, ITEMINFO_CLASSES, .@classes;
+
+	// A job changes alone: the first, 2-1 and 2-2 jobs of a line are separate
+	AssertEquals(1, setitemjob(.@id, EAJ_PRIEST, 1), "Adding Priest");
+	AssertEquals(1, getitemjob(.@id, EAJ_PRIEST), "Added Priest");
+	AssertEquals(0, getitemjob(.@id, EAJ_ACOLYTE), "Acolyte after adding Priest");
+	AssertEquals(0, getitemjob(.@id, EAJ_MONK), "Monk after adding Priest");
+	setitemjob .@id, EAJ_PRIEST, 0;
+	setitemjob .@id, EAJ_KNIGHT, 0;
+	AssertEquals(0, getitemjob(.@id, EAJ_KNIGHT), "Removed Knight");
+	AssertEquals(1, getitemjob(.@id, EAJ_SWORDMAN), "Swordman after removing Knight");
+	setitemjob .@id, EAJ_KNIGHT, 1;
+
+	// Every job of the Jobs node is accepted
+	setarray .@jobs, EAJ_NOVICE, EAJ_SWORDMAN, EAJ_MAGE, EAJ_ARCHER, EAJ_ACOLYTE, EAJ_MERCHANT, EAJ_THIEF, EAJ_TAEKWON, EAJ_GUNSLINGER, EAJ_NINJA, EAJ_SUMMONER, EAJ_GANGSI, EAJ_DRUID,
+		EAJ_SUPERNOVICE, EAJ_KNIGHT, EAJ_WIZARD, EAJ_HUNTER, EAJ_PRIEST, EAJ_BLACKSMITH, EAJ_ASSASSIN, EAJ_STARGLADIATOR, EAJ_REBELLION, EAJ_KAGEROUOBORO, EAJ_SPIRIT_HANDLER, EAJ_DEATHKNIGHT, EAJ_KARNOS,
+		EAJ_CRUSADER, EAJ_SAGE, EAJ_BARDDANCER, EAJ_MONK, EAJ_ALCHEMIST, EAJ_ROGUE, EAJ_SOULLINKER, EAJ_DARKCOLLECTOR;
+	for (.@i = 0; .@i < getarraysize(.@jobs); .@i++) {
+		.@was = getitemjob(.@id, .@jobs[.@i]);
+		setitemjob .@id, .@jobs[.@i], !.@was;
+		AssertEquals(!.@was, getitemjob(.@id, .@jobs[.@i]), "Toggled job " + .@jobs[.@i]);
+		setitemjob .@id, .@jobs[.@i], .@was;
+	}
+	end;
+}

@@ -35,8 +35,6 @@ ItemGroupDatabase itemdb_group;
 
 struct s_roulette_db rd;
 
-static void itemdb_jobid2mapid(uint64 bclass[3], e_mapid jobmask, bool active);
-
 const std::string ItemDatabase::getDefaultLocation() {
 	return std::string(db_path) + "/item_db.yml";
 }
@@ -3198,7 +3196,7 @@ const char* itemdb_typename(enum item_types type)
  * @param active: Whether the flag is active or not
  * @author: Skotlex
  */
-static void itemdb_jobid2mapid(uint64 bclass[3], e_mapid jobmask, bool active)
+void itemdb_jobid2mapid(uint64 bclass[3], e_mapid jobmask, bool active)
 {
 	uint64 temp_mask[3] = { 0 };
 

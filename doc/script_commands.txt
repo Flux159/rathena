@@ -3154,6 +3154,8 @@ Valid types are:
 	ITEMINFO_AEGISNAME        -  aegis item name
 	ITEMINFO_ARMORLEVEL       -  armor LV
 	ITEMINFO_SUBTYPE          -  Subtype
+	ITEMINFO_TRADE            -  Trade restrictions (bitmask of ITEMTRADE_*)
+	ITEMINFO_CLASSES          -  Classes (bitmask of ITEMJ_*)
 
 See the sample in 'doc/sample/getiteminfo.txt'.
 
@@ -9669,9 +9671,48 @@ Valid types are:
 	ITEMINFO_EQUIPLEVELMAX  (15)   -  equipment LV Max
 	ITEMINFO_MAGICATTACK    (16)   -  matk if RENEWAL is defined
 	ITEMINFO_ARMORLEVEL     (19)   -  armor LV
+	ITEMINFO_TRADE          (21)   -  Trade restrictions, a bitmask of:
+	                                    ITEMTRADE_NODROP
+	                                    ITEMTRADE_NOTRADE
+	                                    ITEMTRADE_TRADEPARTNER
+	                                    ITEMTRADE_NOSELL
+	                                    ITEMTRADE_NOCART
+	                                    ITEMTRADE_NOSTORAGE
+	                                    ITEMTRADE_NOGUILDSTORAGE
+	                                    ITEMTRADE_NOMAIL
+	                                    ITEMTRADE_NOAUCTION
+	ITEMINFO_CLASSES        (22)   -  Classes, a bitmask of ITEMJ_* (ITEMJ_NORMAL, ITEMJ_UPPER, ...)
+
+ITEMINFO_TRADE and ITEMINFO_CLASSES replace the whole mask. They have the same meaning as the
+Trade and Classes nodes of the item_db. Equipment that is already worn stays on until it is
+taken off. For the Jobs node, see 'setitemjob'.
 
 Example:
 	setiteminfo 7049,ITEMINFO_WEIGHT,9990; // Stone now weighs 999.0
+
+	// Let the item go into the storage, keep its other restrictions
+	setiteminfo .@id,ITEMINFO_TRADE,getiteminfo(.@id,ITEMINFO_TRADE) & ~ITEMTRADE_NOSTORAGE;
+
+---------------------------------------
+
+*getitemjob(<item id>,<job>)
+*getitemjob(<aegis item name>,<job>)
+*setitemjob(<item id>,<job>,<active>)
+*setitemjob(<aegis item name>,<job>,<active>)
+
+'getitemjob' returns 1 if the job is in the item's Jobs and 0 if it is not (-1 on failure).
+'setitemjob' adds the job to the item's Jobs (<active> 1) or removes it (<active> 0). It returns
+1 on success and 0 on failure. The change lasts until the item_db is reloaded or the server
+restarts.
+
+<job> is the EAJ_* constant of a job the Jobs node of the item_db takes: a first job or a second
+job (EAJ_SWORDMAN, EAJ_KNIGHT, ...). Transcendent, baby, third and fourth jobs follow their second
+job. Whether they can use the item is set with setiteminfo and ITEMINFO_CLASSES.
+
+Example:
+	// Swordman and Knight can equip the item from now on
+	setitemjob .@id,EAJ_SWORDMAN,1;
+	setitemjob .@id,EAJ_KNIGHT,1;
 
 ---------------------------------------
 
