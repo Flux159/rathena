@@ -15083,8 +15083,10 @@ BUILDIN_FUNC(setiteminfo)
 			restriction.auction = ( value & ITEMTRADE_NOAUCTION ) != 0;
 			break;
 		}
-		case ITEMINFO_CLASSES:
-			if( value < 0 || value > ITEMJ_MAX ){
+		case ITEMINFO_CLASSES: {
+			constexpr int32 valid_classes = ITEMJ_NORMAL | ITEMJ_UPPER | ITEMJ_BABY | ITEMJ_THIRD | ITEMJ_THIRD_UPPER | ITEMJ_THIRD_BABY | ITEMJ_FOURTH;
+
+			if( value < 0 || ( value & ~valid_classes ) != 0 ){
 				ShowError( "buildin_setiteminfo: Invalid class mask %d for item %u.\n", value, i_data->nameid );
 				script_pushint( st, -1 );
 				return SCRIPT_CMD_FAILURE;
@@ -15092,6 +15094,7 @@ BUILDIN_FUNC(setiteminfo)
 
 			i_data->class_upper = static_cast<uint16>(value);
 			break;
+		}
 		default:
 			script_pushint(st, -1);
 			break;
@@ -15120,7 +15123,7 @@ static std::shared_ptr<item_data> script_getitemjob_args( struct script_state* s
 		return nullptr;
 	}
 
-	if( ( job & ~static_cast<int64>( MAPID_SECONDMASK ) ) != 0 || pc_mapid2jobid( job, SEX_MALE ) == -1 ){
+	if( ( job & ~static_cast<int64>( MAPID_SECONDMASK ) ) != 0 || pc_mapid2jobid( static_cast<uint64>( job ), SEX_MALE ) == -1 ){
 		ShowError( "buildin_%s: %" PRId64 " is not a first or second job (EAJ_*).\n", script_getfuncname( st ), job );
 		return nullptr;
 	}

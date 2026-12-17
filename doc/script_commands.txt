@@ -9684,8 +9684,9 @@ Valid types are:
 	ITEMINFO_CLASSES        (22)   -  Classes, a bitmask of ITEMJ_* (ITEMJ_NORMAL, ITEMJ_UPPER, ...)
 
 ITEMINFO_TRADE and ITEMINFO_CLASSES replace the whole mask. They have the same meaning as the
-Trade and Classes nodes of the item_db. Equipment that is already worn stays on until it is
-taken off. For the Jobs node, see 'setitemjob'.
+Trade and Classes nodes of the item_db. Equipment that is already worn is not unequipped
+immediately; it is re-checked on map change, job change, or when re-equipped. For the Jobs node,
+see 'setitemjob'.
 
 Example:
 	setiteminfo 7049,ITEMINFO_WEIGHT,9990; // Stone now weighs 999.0
