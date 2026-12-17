@@ -231,6 +231,21 @@ enum e_item_job : uint16
 #endif
 };
 
+/// Trade restrictions as a bitmask, named after the Trade node of the item_db
+enum e_item_trade : uint16
+{
+	ITEMTRADE_NODROP         = 0x001,
+	ITEMTRADE_NOTRADE        = 0x002,
+	ITEMTRADE_TRADEPARTNER   = 0x004,
+	ITEMTRADE_NOSELL         = 0x008,
+	ITEMTRADE_NOCART         = 0x010,
+	ITEMTRADE_NOSTORAGE      = 0x020,
+	ITEMTRADE_NOGUILDSTORAGE = 0x040,
+	ITEMTRADE_NOMAIL         = 0x080,
+	ITEMTRADE_NOAUCTION      = 0x100,
+	ITEMTRADE_ALL            = 0x1ff,
+};
+
 #define AMMO_TYPE_ALL ((1<<MAX_AMMO_TYPE)-1)
 
 enum e_random_item_group {
@@ -3858,6 +3873,7 @@ char itemdb_isidentified(t_itemid nameid);
 bool itemdb_isstackable2( const item_data *id );
 #define itemdb_isstackable(nameid) itemdb_isstackable2(itemdb_search(nameid))
 bool itemdb_isNoEquip( const item_data *id, uint16 m);
+void itemdb_jobid2mapid( uint64 bclass[3], e_mapid jobmask, bool active );
 
 bool itemdb_parse_roulette_db(void);
 
