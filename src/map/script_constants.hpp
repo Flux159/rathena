@@ -644,6 +644,8 @@
 	export_constant2("bCrt",SP_CRT);
 	export_constant2("bAtk",SP_ATK1);
 	export_constant2("bAtk2",SP_ATK2);
+	export_constant(SP_MATK1);
+	export_constant(SP_MATK2);
 	export_constant2("bDef",SP_DEF1);
 	export_constant2("bDef2",SP_DEF2);
 	export_constant2("bMdef",SP_MDEF1);

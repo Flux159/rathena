@@ -10335,6 +10335,11 @@ int64 pc_readparam( const map_session_data* sd, int64 type )
 		case SP_ACHIEVEMENT_LEVEL: val = sd->achievement_data.level; break;
 		case SP_CRITICAL:        val = sd->battle_status.cri/10; break;
 		case SP_ASPD:            val = (AMOTION_ZERO_ASPD-sd->battle_status.amotion)/AMOTION_INTERVAL; break;
+		case SP_ATK1:            val = pc_leftside_atk(sd); break;
+		case SP_ATK2:            val = pc_rightside_atk(sd); break;
+		// As in clif_updatestatus, MATK1 is the right side and MATK2 the left.
+		case SP_MATK1:           val = pc_rightside_matk(sd); break;
+		case SP_MATK2:           val = pc_leftside_matk(sd); break;
 		case SP_BASE_ATK:
 #ifdef RENEWAL
 			val = sd->bonus.eatk;
