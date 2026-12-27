@@ -987,7 +987,15 @@ def main():
                     mode, members, set_effects, members_ok = 'members', [[i]], [], True
                     pending = ([], [])
                     continue
-                if re.fullmatch(r'\[(?:grade bonus|bonus by grade|grade bonus effects?|.*grade bonus|등급별 추가 옵션|무기 등급별 추가 옵션|추가 효과)\]', low):
+                if re.fullmatch(r'\[(?:grade bonus|bonus by grade|grade bonus effects?|.*grade bonus|등급별 추가 옵션|무기 등급별 추가 옵션)\]', low):
+                    # A grade section starts the item's own bonuses again.
+                    # An inline "[Grade D] ..." can still be part of a set.
+                    if mode in ('members', 'set'):
+                        close_set()
+                    mode, alt_next = 'main', False
+                    pending = ([], [])
+                    continue
+                if low == '[추가 효과]':
                     continue
                 if re.fullmatch(r'-{2,}|_+', l):
                     if mode in ('members', 'set'):
