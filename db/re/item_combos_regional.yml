@@ -4896,20 +4896,6 @@ Body:
       bonus bSmatk,15;
       bonus bDelayrate,-15;
       bonus2 bMagicAddSize,Size_All,15;
-      if (getenchantgrade(EQI_SHOES) >= ENCHANTGRADE_D) {
-        if (Class == JOB_ELEMENTAL_MASTER) {
-          skill "AG_RAIN_OF_CRYSTAL",5;
-        }
-        if (Class == JOB_ARCH_MAGE) {
-          skill "EM_DIAMOND_STORM",5;
-        }
-      }
-      if (getenchantgrade(EQI_SHOES) >= ENCHANTGRADE_C) {
-        autobonus3 "{ bonus bInt,120; bonus bSpeedRate,50; }",1000,15000,"MG_ENERGYCOAT";
-      }
-      if (getenchantgrade(EQI_SHOES) >= ENCHANTGRADE_B) {
-        bonus2 bMagicAddRace,RC_All,25;
-      }
   - Combos:
       - Combo:
           - Kuro_Akuma_Card    # 27257

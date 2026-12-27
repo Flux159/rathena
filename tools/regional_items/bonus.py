@@ -406,6 +406,8 @@ def effect_en(s, mults, ctx):
     m = re.fullmatch(r'indestructible(?: in battle)?|cannot be destroyed|unbreakable', low)
     if m:
         return ['bonus %s;' % UNBREAKABLE[l] for l in ctx.locations if l in UNBREAKABLE] or None
+    if low == 'removes gemstone requirements for skill usage':
+        return ['bonus bNoGemStone;']
     m = re.fullmatch(r'((?:%s)(?:\s*(?:, and|,|and|/|&)\s*(?:%s))*)\s*([+-])\s*(\d+)' % (STAT_RE, STAT_RE), low)
     if m:
         v = _signed(m.group(2), int(m.group(3)))

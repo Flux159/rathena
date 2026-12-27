@@ -32930,6 +32930,23 @@ Body:
       if (getrefine() >= 15) {
         bonus2 bMagicAddEle,Ele_All,50;
       }
+      if (getenchantgrade() >= ENCHANTGRADE_D) {
+        if (Class == JOB_ELEMENTAL_MASTER) {
+          skill "AG_RAIN_OF_CRYSTAL",5;
+        }
+        if (Class == JOB_ARCH_MAGE) {
+          skill "EM_DIAMOND_STORM",5;
+        }
+      }
+      if (getenchantgrade() >= ENCHANTGRADE_C) {
+        autobonus3 "{ bonus bInt,120; bonus bSpeedRate,50; }",1000,15000,"MG_ENERGYCOAT";
+      }
+      if (getenchantgrade() >= ENCHANTGRADE_B) {
+        bonus2 bMagicAddRace,RC_All,25;
+      }
+      if (getenchantgrade() >= ENCHANTGRADE_A) {
+        bonus bNoGemStone;
+      }
   # 470470 untranslated: For every 2 refine level, Increases all property magic damage by 20% & Increases melee and long range damage by 20%.
   # 470470 untranslated: When using Kunai - Rotation, 30% auto-cast Kunai - Refraction Lv.10,
   # 470470 untranslated: When using Thundering Cannon, 30% auto-cast Red Flame Cannon Lv.10,
