@@ -6443,8 +6443,9 @@ void clif_cooking_list( map_session_data& sd, int32 trigger, uint16 skill_id, in
 	p->makeItem = list_type;
 
 	int32 count = 0;
+	bool output_full = false;
 	for( int32 i = 0; i < MAX_SKILL_PRODUCE_DB; i++ ){
-		if( !skill_can_produce_mix( &sd, skill_produce_db[i].nameid, trigger, qty ) ){
+		if( !skill_can_produce_mix( &sd, skill_produce_db[i].nameid, trigger, qty, &output_full ) ){
 			continue;
 		}
 
@@ -6466,7 +6467,11 @@ void clif_cooking_list( map_session_data& sd, int32 trigger, uint16 skill_id, in
 		clif_menuskill_clear( &sd );
 
 #if PACKETVER >= 20090922
-		clif_msg_skill( sd, skill_id, MSI_SKILL_INVENTORY_KINDCNT_OVER );
+		if( !output_full && ( skill_id == GN_MIX_COOKING || skill_id == GN_S_PHARMACY ) ){
+			clif_msg_skill( sd, skill_id, MSI_SKILL_RECIPE_NOTEXIST );
+		}else{
+			clif_msg_skill( sd, skill_id, MSI_SKILL_INVENTORY_KINDCNT_OVER );
+		}
 #else
 		clif_send( p, p->packetLength, &sd, SELF );
 #endif
