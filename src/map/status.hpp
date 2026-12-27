@@ -3817,8 +3817,8 @@ uint16 status_base_atk_max( const block_list* bl, const status_data* status, int
 uint16 status_base_matk_min( const block_list* bl, const status_data* status, int32 level );
 uint16 status_base_matk_max( const block_list* bl, const status_data* status, int32 level );
 #endif
-uint16 status_calc_consumablematk( status_change *sc, int32 matk );
-uint16 status_calc_pseudobuff_matk( map_session_data *sd, status_change *sc, int32 matk );
+uint16 status_calc_consumablematk( const status_change* sc, int32 matk );
+uint16 status_calc_pseudobuff_matk( const map_session_data* sd, const status_change* sc, int32 matk );
 
 uint16 status_base_atk(const block_list *bl, const struct status_data *status, int32 level);
 

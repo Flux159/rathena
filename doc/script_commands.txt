@@ -2557,6 +2557,14 @@ You can also use this command to get stat values.
     if (readparam(bVit) > 77)
         mes "Only people with over 77 Vit are reading this!";
 
+Example 3:
+
+Read the left and right values shown in the Status window. The MATK
+parameters follow the packet order, with SP_MATK2 on the left.
+
+    mes "ATK: " + readparam(bAtk) + " + " + readparam(bAtk2);
+    mes "MATK: " + readparam(SP_MATK2) + " + " + readparam(SP_MATK1);
+
 ---------------------------------------
 
 *getcharid(<type>{,"<character name>"})
