@@ -13040,14 +13040,15 @@ void skill_unit_move_unit_group(std::shared_ptr<s_skill_unit_group> group, int16
 
 /**
  * Checking product requirement in player's inventory.
- * Checking if player has the item or not, the amount, and the weight limit.
+ * Check the recipe, materials and output stack limit.
  * @param sd Player
  * @param nameid Product requested
  * @param trigger Trigger criteria to match will 'ItemLv'
  * @param qty Amount of item will be created
+ * @param output_full Set to true if an otherwise usable recipe would overflow its stack.
  * @return 0 If failed or Index+1 of item found on skill_produce_db[]
  */
-int16 skill_can_produce_mix(map_session_data *sd, t_itemid nameid, int32 trigger, int32 qty)
+int16 skill_can_produce_mix(map_session_data *sd, t_itemid nameid, int32 trigger, int32 qty, bool* output_full)
 {
 	nullpo_ret(sd);
 
@@ -13073,10 +13074,6 @@ int16 skill_can_produce_mix(map_session_data *sd, t_itemid nameid, int32 trigger
 	}
 
 	if (i >= MAX_SKILL_PRODUCE_DB)
-		return 0;
-
-	// Cannot carry the produced stuff
-	if (pc_checkadditem(sd, nameid, qty) == CHKADDITEM_OVERAMOUNT)
 		return 0;
 
 	// Matching the requested produce list
@@ -13111,6 +13108,12 @@ int16 skill_can_produce_mix(map_session_data *sd, t_itemid nameid, int32 trigger
 			if (amt < qty * skill_produce_db[i].mat_amount[j])
 				return 0;
 		}
+	}
+	// A full stack from an unrelated recipe must not mask missing materials.
+	if (pc_checkadditem(sd, nameid, qty) == CHKADDITEM_OVERAMOUNT) {
+		if (output_full != nullptr)
+			*output_full = true;
+		return 0;
 	}
 	return i + 1;
 }
